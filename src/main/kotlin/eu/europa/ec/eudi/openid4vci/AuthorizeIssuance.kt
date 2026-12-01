@@ -15,6 +15,11 @@
  */
 package eu.europa.ec.eudi.openid4vci
 
+import eu.europa.ec.eudi.openid4vci.internal.JsonSupport
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.serializer
 import java.time.Instant
 
 /**
@@ -53,6 +58,8 @@ enum class Grant : java.io.Serializable {
  * @param timestamp the point in time of the authorization (when tokens were issued)
  * @param resourceServerDpopNonce Nonce value for DPoP provided by the Resource Server
  * @param grant The Grant through which the authorization was obtained
+ * @param additionalTokenResponseClaims The claims of the last token endpoint response that the library does not
+ * recognize, as a JSON object, or null if there were none. Use [tokenResponseClaim] to read them.
  */
 data class AuthorizedRequest(
     val accessToken: AccessToken,
@@ -62,20 +69,57 @@ data class AuthorizedRequest(
     val authorizationServerDpopNonce: Nonce?,
     val resourceServerDpopNonce: Nonce?,
     val grant: Grant,
+    internal val additionalTokenResponseClaims: String? = null,
 ) : java.io.Serializable {
     fun isAccessTokenExpired(at: Instant): Boolean = accessToken.isExpired(timestamp, at)
 
+    /**
+     * Reads a claim of the last token endpoint response that the library does not recognize.
+     *
+     * The claims come from the response to the request that obtained the access token, or, after
+     * [withRefreshedAccessToken], from the response to the refresh request.
+     *
+     * @param deserializer how to deserialize the claim
+     * @param name the name of the claim
+     * @return the claim, or null if the response did not contain it
+     */
+    fun <T> tokenResponseClaim(
+        deserializer: DeserializationStrategy<T>,
+        name: String,
+    ): T? =
+        additionalTokenResponseClaims
+            ?.let { JsonSupport.decodeFromString<JsonObject>(it) }
+            ?.get(name)
+            ?.takeUnless { it is JsonNull }
+            ?.let { JsonSupport.decodeFromJsonElement(deserializer, it) }
+
+    /**
+     * Reads a claim of the last token endpoint response that the library does not recognize.
+     *
+     * @param name the name of the claim
+     * @return the claim, or null if the response did not contain it
+     */
+    inline fun <reified T> tokenResponseClaim(name: String): T? = tokenResponseClaim(serializer<T>(), name)
+
+    /**
+     * Updates this state with the response to a refresh request.
+     *
+     * @param refreshedAdditionalTokenResponseClaims the claims of the refresh response that the library does not
+     * recognize; they replace the ones of the response that obtained the access token
+     */
     fun withRefreshedAccessToken(
         refreshedAccessToken: AccessToken,
         newRefreshToken: RefreshToken?,
         at: Instant,
         newAuthorizationServerDpopNonce: Nonce?,
+        refreshedAdditionalTokenResponseClaims: String?,
     ): AuthorizedRequest =
         copy(
             accessToken = refreshedAccessToken,
             refreshToken = newRefreshToken ?: refreshToken,
             timestamp = at,
             authorizationServerDpopNonce = newAuthorizationServerDpopNonce,
+            additionalTokenResponseClaims = refreshedAdditionalTokenResponseClaims,
         )
 
     fun withResourceServerDpopNonce(newResourceServerDpopNonce: Nonce?): AuthorizedRequest =

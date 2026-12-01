@@ -19,6 +19,7 @@ import eu.europa.ec.eudi.openid4vci.*
 import eu.europa.ec.eudi.openid4vci.CredentialIssuanceError.AccessTokenRequestFailed
 import eu.europa.ec.eudi.openid4vci.Grants.PreAuthorizedCode
 import eu.europa.ec.eudi.openid4vci.internal.GrantedAuthorizationDetailsSerializer
+import eu.europa.ec.eudi.openid4vci.internal.JsonSupport
 import eu.europa.ec.eudi.openid4vci.internal.TokenResponse
 import eu.europa.ec.eudi.openid4vci.internal.clientAttestationHeaders
 import io.ktor.client.*
@@ -28,6 +29,10 @@ import io.ktor.client.request.forms.*
 import io.ktor.http.*
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
 import java.net.URI
 import java.time.Clock
 
@@ -40,6 +45,8 @@ internal sealed interface TokenResponseTO {
      *
      * @param accessToken The access token.
      * @param expiresIn Token time to live.
+     * @param additionalClaims The claims of the response that are not read into the other properties, as a JSON object.
+     * It is not decoded; use [from] to set it.
      */
     @Serializable
     data class Success(
@@ -51,7 +58,32 @@ internal sealed interface TokenResponseTO {
         @SerialName(
             "authorization_details",
         ) val authorizationDetails: Map<CredentialConfigurationIdentifier, List<CredentialIdentifier>>? = null,
-    ) : TokenResponseTO
+        @Transient val additionalClaims: String? = null,
+    ) : TokenResponseTO {
+        companion object {
+            private val recognizedClaims: Set<String> by lazy {
+                val descriptor = serializer().descriptor
+                (0 until descriptor.elementsCount).map(descriptor::getElementName).toSet()
+            }
+
+            /**
+             * Decodes a successful token response, keeping the claims that are not read into [Success].
+             *
+             * @param tokenResponse the JSON object of the token response
+             * @return the response, with [additionalClaims] set to its unrecognized claims, or null if there are none
+             */
+            fun from(tokenResponse: JsonObject): Success =
+                JsonSupport
+                    .decodeFromJsonElement<Success>(tokenResponse)
+                    .copy(
+                        additionalClaims =
+                            tokenResponse
+                                .filterKeys { it !in recognizedClaims }
+                                .takeIf { it.isNotEmpty() }
+                                ?.let { JsonSupport.encodeToString(JsonObject(it)) },
+                    )
+        }
+    }
 
     /**
      * Request failed
@@ -78,6 +110,7 @@ internal sealed interface TokenResponseTO {
                     refreshToken = refreshToken?.let { RefreshToken(it) },
                     authorizationDetails = authorizationDetails ?: emptyMap(),
                     timestamp = clock.instant(),
+                    additionalClaims = additionalClaims,
                 )
             }
 
@@ -268,7 +301,7 @@ internal class TokenEndpointClient(
 
             return when {
                 response.status.isSuccess() -> {
-                    val responseTO = response.body<TokenResponseTO.Success>()
+                    val responseTO = TokenResponseTO.Success.from(response.body<JsonObject>())
                     val newDopNonce = response.dpopNonce()
                     responseTO to (newDopNonce ?: dpopNonce)
                 }

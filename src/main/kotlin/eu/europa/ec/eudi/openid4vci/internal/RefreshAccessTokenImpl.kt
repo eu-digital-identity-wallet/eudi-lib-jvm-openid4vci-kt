@@ -34,6 +34,7 @@ internal class RefreshAccessTokenImpl(
                 newRefreshToken = tokenResponse.refreshToken,
                 at = tokenResponse.timestamp,
                 newAuthorizationServerDpopNonce = newDpopNonce,
+                refreshedAdditionalTokenResponseClaims = tokenResponse.additionalClaims,
             )
         }
 }
