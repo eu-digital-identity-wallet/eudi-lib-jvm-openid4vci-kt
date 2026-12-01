@@ -83,13 +83,6 @@ sealed interface ProofTypeMeta : Serializable {
         }
     }
 
-    /**
-     * A proof type that the library cannot use.
-     *
-     * @property type the name of the proof type, as it appears in `proof_types_supported`
-     * @property reason why the library rejected a proof type it recognises, for example an `attestation`
-     * proof without `key_attestations_required`, or `null` when the proof type is unknown
-     */
     data class Unsupported(
         val type: String,
         val reason: String?,
@@ -157,7 +150,7 @@ value class ProofTypesSupported private constructor(
         val Empty: ProofTypesSupported = ProofTypesSupported(emptySet())
 
         operator fun invoke(values: Set<ProofTypeMeta>): ProofTypesSupported {
-            require(values.groupBy { (it as? ProofTypeMeta.Unsupported)?.type ?: it.type }.all { (_, instances) -> instances.size == 1 }) {
+            require(values.groupBy { it.type }.all { (_, instances) -> instances.size == 1 }) {
                 "Multiple instance of the same proof type are not allowed"
             }
             if (values.isNotEmpty()) {
