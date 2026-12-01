@@ -78,6 +78,17 @@ class CredentialIssuerMetadataJsonParserTest {
     }
 
     @Test
+    fun `credential configuration without a supported proof type is filtered out`() {
+        val json = getResourceAsText("well-known/openid-credential-issuer_attestation_proof_without_key_attestations_required.json")
+        val metadata = CredentialIssuerMetadataJsonParser.parseMetaData(json, SampleIssuer.Id)
+
+        assertEquals(
+            setOf(CredentialConfigurationIdentifier("eu.europa.ec.eudiw.pid_vc_sd_jwt")),
+            metadata.credentialConfigurationsSupported.keys,
+        )
+    }
+
+    @Test
     fun `succeeds when credential configuration supports either jwt proofs or attestation proofs`() {
         fun test(
             resource: String,

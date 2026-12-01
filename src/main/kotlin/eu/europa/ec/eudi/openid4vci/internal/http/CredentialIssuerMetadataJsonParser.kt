@@ -668,13 +668,14 @@ private fun proofTypeMeta(
             ProofTypeMeta.Jwt(algorithms, keyAttestationRequirement)
         }
 
-        "attestation" -> {
+        "attestation" if meta.keyAttestationRequirement != null -> {
             val algorithms = meta.algorithms.map { JWSAlgorithm.parse(it) }
-            val keyAttestationRequirement =
-                requireNotNull(meta.keyAttestationRequirement?.toDomain()) {
-                    "attestation proof must contain 'key_attestations_required'"
-                }
+            val keyAttestationRequirement = meta.keyAttestationRequirement.toDomain()
             ProofTypeMeta.Attestation(algorithms, keyAttestationRequirement)
+        }
+
+        "attestation" -> {
+            ProofTypeMeta.Unsupported(type, "missing key_attestations_required")
         }
 
         else -> {
@@ -758,6 +759,9 @@ private fun CredentialIssuerMetadataTO.toDomain(expectedIssuer: CredentialIssuer
                         credentialSupportedTO.toDomain()
                     }.ensureSuccess(CredentialIssuerMetadataValidationError::InvalidCredentialsSupported)
                 credentialId to credential
+            }?.filter { (_, credentialConfiguration) ->
+                ProofTypesSupported.Empty == credentialConfiguration.proofTypesSupported ||
+                    credentialConfiguration.proofTypesSupported.values.any { it !is ProofTypeMeta.Unsupported }
             }?.toMap()
     ensure(!credentialsSupported.isNullOrEmpty()) { CredentialIssuerMetadataValidationError.CredentialsSupportedRequired() }
 
