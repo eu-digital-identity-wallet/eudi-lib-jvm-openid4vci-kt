@@ -759,6 +759,9 @@ private fun CredentialIssuerMetadataTO.toDomain(expectedIssuer: CredentialIssuer
                         credentialSupportedTO.toDomain()
                     }.ensureSuccess(CredentialIssuerMetadataValidationError::InvalidCredentialsSupported)
                 credentialId to credential
+            }?.filter { (_, credentialConfiguration) ->
+                ProofTypesSupported.Empty == credentialConfiguration.proofTypesSupported ||
+                    credentialConfiguration.proofTypesSupported.values.any { it !is ProofTypeMeta.Unsupported }
             }?.toMap()
     ensure(!credentialsSupported.isNullOrEmpty()) { CredentialIssuerMetadataValidationError.CredentialsSupportedRequired() }
 
