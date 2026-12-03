@@ -4,15 +4,19 @@ on:
   release:
     types: [released]
 
+permissions: {}
+
 jobs:
   extract-code-version:
     name: Extract code version
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       code-version: ${{ steps.extract.outputs.CODE_VERSION }}
     steps:
       - name: Checkout project sources
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - id: extract
         name: Extract code version from gradle.properties
         run: echo "CODE_VERSION=$(awk -F= '$1~/version/{print $2}' gradle.properties)" >> $GITHUB_OUTPUT
@@ -27,13 +31,13 @@ jobs:
       packages: write
     steps:
       - name: Checkout project sources
-        uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: 'temurin'
           java-version: '17'
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6.4.1
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-provider: basic
       - name: Publish with Gradle Wrapper
