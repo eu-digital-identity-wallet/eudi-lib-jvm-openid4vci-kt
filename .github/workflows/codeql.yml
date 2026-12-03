@@ -15,5 +15,5 @@ permissions:
 
 jobs:
   CodeQL_caller:
-    uses: eu-digital-identity-wallet/eudi-infra-ci/.github/workflows/code_ql_kotlin.yml@main
+    uses: eu-digital-identity-wallet/eudi-infra-ci/.github/workflows/code_ql_kotlin.yml@5e3dbba0f8900ef4635e3efa48cef74dc7c5782e # main
     secrets: inherit

@@ -12,6 +12,6 @@ jobs:
   sast:
     permissions:
       contents: read
-    uses: eu-digital-identity-wallet/eudi-infra-ci/.github/workflows/sast_action_libs_kotlin.yml@main
+    uses: eu-digital-identity-wallet/eudi-infra-ci/.github/workflows/sast_action_libs_kotlin.yml@5e3dbba0f8900ef4635e3efa48cef74dc7c5782e # main
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
