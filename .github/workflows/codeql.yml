@@ -17,3 +17,21 @@ jobs:
   CodeQL_caller:
     uses: eu-digital-identity-wallet/eudi-infra-ci/.github/workflows/code_ql_kotlin.yml@5e3dbba0f8900ef4635e3efa48cef74dc7c5782e # main
     secrets: inherit
+
+  CodeQL-Actions:
+    name: Analyze (GitHub Actions)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout project sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        with:
+          languages: actions
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        with:
+          category: "/language:actions"
