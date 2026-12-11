@@ -303,6 +303,18 @@ object Keycloak : CanAuthorizeIssuance<KeycloakUser> {
                     }
                 }
 
+        driver.executeCdpCommand(
+            "Browser.setPermission",
+            mapOf(
+                "permission" to
+                    mapOf(
+                        "name" to "loopback-network",
+                    ),
+                "setting" to "denied",
+                "origin" to "https://oauthdebugger.com",
+            ),
+        )
+
         val redirectUri =
             withContext(Dispatchers.IO) {
                 try {
