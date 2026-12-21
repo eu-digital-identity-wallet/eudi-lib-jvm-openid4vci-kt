@@ -57,9 +57,13 @@ private sealed interface CredentialSupportedTO {
     val cryptographicBindingMethodsSupported: List<String>?
     val proofTypesSupported: Map<String, ProofTypeSupportedMetaTO>?
     val credentialMetadata: CredentialMetadataTO?
+    val embeddedDisclosurePolicy: JsonElement?
 
     fun toDomain(): CredentialConfiguration
 }
+
+private fun JsonElement?.toEmbeddedDisclosurePolicy(): EmbeddedDisclosurePolicy? =
+    this?.let { EmbeddedDisclosurePolicy(JsonSupport.encodeToString(it)) }
 
 @Serializable
 private data class ArfAnnex2CredentialReusePolicyOptionTO(
@@ -170,6 +174,7 @@ private data class MsdMdocCredentialTO(
     override val proofTypesSupported: Map<String, ProofTypeSupportedMetaTO>? = null,
     @SerialName("doctype") @Required val docType: String,
     @SerialName("credential_metadata") override val credentialMetadata: CredentialMetadataTO? = null,
+    @SerialName("embedded_disclosure_policy") override val embeddedDisclosurePolicy: JsonElement? = null,
 ) : CredentialSupportedTO {
     init {
         require(format == FORMAT_MSO_MDOC) { "invalid format '$format'" }
@@ -201,6 +206,7 @@ private data class MsdMdocCredentialTO(
             proofTypesSupported,
             credentialMetadata?.toDomain(),
             docType,
+            embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
         )
     }
 }
@@ -219,6 +225,7 @@ private data class SdJwtVcCredentialTO(
     override val proofTypesSupported: Map<String, ProofTypeSupportedMetaTO>? = null,
     @SerialName("vct") val type: String,
     @SerialName("credential_metadata") override val credentialMetadata: CredentialMetadataTO? = null,
+    @SerialName("embedded_disclosure_policy") override val embeddedDisclosurePolicy: JsonElement? = null,
 ) : CredentialSupportedTO {
     init {
         require(format == FORMAT_SD_JWT_VC) { "invalid format '$format'" }
@@ -250,6 +257,7 @@ private data class SdJwtVcCredentialTO(
             proofTypesSupported,
             credentialMetadata?.toDomain(),
             type,
+            embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
         )
     }
 }
@@ -283,6 +291,7 @@ private data class W3CJsonLdDataIntegrityCredentialTO(
     override val proofTypesSupported: Map<String, ProofTypeSupportedMetaTO>? = null,
     @SerialName("credential_definition") @Required val credentialDefinition: W3CJsonLdCredentialDefinitionTO,
     @SerialName("credential_metadata") override val credentialMetadata: CredentialMetadataTO? = null,
+    @SerialName("embedded_disclosure_policy") override val embeddedDisclosurePolicy: JsonElement? = null,
 ) : CredentialSupportedTO {
     init {
         require(format == FORMAT_W3C_JSONLD_DATA_INTEGRITY) { "invalid format '$format'" }
@@ -313,6 +322,7 @@ private data class W3CJsonLdDataIntegrityCredentialTO(
             proofTypesSupported = proofTypesSupported,
             credentialMetadata = credentialMetadata?.toDomain(),
             credentialDefinition = credentialDefinition.toDomain(),
+            embeddedDisclosurePolicy = embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
         )
     }
 }
@@ -334,6 +344,7 @@ private data class W3CJsonLdSignedJwtCredentialTO(
     override val proofTypesSupported: Map<String, ProofTypeSupportedMetaTO>? = null,
     @SerialName("credential_definition") @Required val credentialDefinition: W3CJsonLdCredentialDefinitionTO,
     @SerialName("credential_metadata") override val credentialMetadata: CredentialMetadataTO? = null,
+    @SerialName("embedded_disclosure_policy") override val embeddedDisclosurePolicy: JsonElement? = null,
 ) : CredentialSupportedTO {
     init {
         require(format == FORMAT_W3C_JSONLD_SIGNED_JWT) { "invalid format '$format'" }
@@ -365,6 +376,7 @@ private data class W3CJsonLdSignedJwtCredentialTO(
             proofTypesSupported = proofTypesSupported,
             credentialMetadata = credentialMetadata?.toDomain(),
             credentialDefinition = credentialDefinition.toDomain(),
+            embeddedDisclosurePolicy = embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
         )
     }
 }
@@ -386,6 +398,7 @@ private data class W3CSignedJwtCredentialTO(
     override val proofTypesSupported: Map<String, ProofTypeSupportedMetaTO>? = null,
     @SerialName("credential_definition") @Required val credentialDefinition: CredentialDefinitionTO,
     @SerialName("credential_metadata") override val credentialMetadata: CredentialMetadataTO? = null,
+    @SerialName("embedded_disclosure_policy") override val embeddedDisclosurePolicy: JsonElement? = null,
 ) : CredentialSupportedTO {
     init {
         require(format == FORMAT_W3C_SIGNED_JWT) { "invalid format '$format'" }
@@ -428,6 +441,7 @@ private data class W3CSignedJwtCredentialTO(
             proofTypesSupported = proofTypesSupported,
             credentialMetadata = credentialMetadata?.toDomain(),
             credentialDefinition = credentialDefinition.toDomain(),
+            embeddedDisclosurePolicy = embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
         )
     }
 }

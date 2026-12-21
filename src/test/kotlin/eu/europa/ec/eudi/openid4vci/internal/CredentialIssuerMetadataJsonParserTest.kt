@@ -17,6 +17,8 @@ package eu.europa.ec.eudi.openid4vci.internal
 
 import eu.europa.ec.eudi.openid4vci.*
 import eu.europa.ec.eudi.openid4vci.internal.http.CredentialIssuerMetadataJsonParser
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -111,5 +113,44 @@ class CredentialIssuerMetadataJsonParserTest {
             assertNull(it.proofTypesSupported[ProofType.JWT])
             assertNotNull(it.proofTypesSupported[ProofType.ATTESTATION])
         }
+    }
+
+    @Test
+    fun `credential configuration without embedded_disclosure_policy has no policy restrictions`() {
+        val json = getResourceAsText("well-known/openid-credential-issuer_only_jwt_proof.json")
+        val metadata = CredentialIssuerMetadataJsonParser.parseMetaData(json, SampleIssuer.Id)
+        assertTrue(metadata.credentialConfigurationsSupported.isNotEmpty())
+        metadata.credentialConfigurationsSupported.values.forEach {
+            assertNull(it.embeddedDisclosurePolicy)
+        }
+    }
+
+    @Test
+    fun `credential configuration with embedded_disclosure_policy advertises it as a policy`() {
+        val json = getResourceAsText("well-known/openid-credential-issuer_embedded_disclosure_policy.json")
+        val metadata = CredentialIssuerMetadataJsonParser.parseMetaData(json, SampleIssuer.Id)
+        val credentialConfiguration =
+            assertNotNull(
+                metadata.credentialConfigurationsSupported[CredentialConfigurationIdentifier("org.iso.18013.5.1.mDL")],
+            )
+        val policy = assertNotNull(credentialConfiguration.embeddedDisclosurePolicy)
+        assertEquals(
+            buildJsonObject {
+                put("policy_uri", "https://issuer.example.com/edp/mdl/v1")
+                put("policy", "none")
+            },
+            JsonSupport.parseToJsonElement(policy.value),
+        )
+    }
+
+    @Test
+    fun `credential configuration with null embedded_disclosure_policy is treated as absent`() {
+        val json = getResourceAsText("well-known/openid-credential-issuer_embedded_disclosure_policy_null.json")
+        val metadata = CredentialIssuerMetadataJsonParser.parseMetaData(json, SampleIssuer.Id)
+        val credentialConfiguration =
+            assertNotNull(
+                metadata.credentialConfigurationsSupported[CredentialConfigurationIdentifier("org.iso.18013.5.1.mDL")],
+            )
+        assertNull(credentialConfiguration.embeddedDisclosurePolicy)
     }
 }
