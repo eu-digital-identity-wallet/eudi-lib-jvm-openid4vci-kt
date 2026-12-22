@@ -17,6 +17,7 @@ package eu.europa.ec.eudi.openid4vci.internal
 
 import eu.europa.ec.eudi.openid4vci.*
 import eu.europa.ec.eudi.openid4vci.internal.http.CredentialIssuerMetadataJsonParser
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.test.Test
@@ -144,13 +145,14 @@ class CredentialIssuerMetadataJsonParserTest {
     }
 
     @Test
-    fun `credential configuration with null embedded_disclosure_policy is treated as absent`() {
+    fun `credential configuration with json null embedded_disclosure_policy passes it through as json null`() {
         val json = getResourceAsText("well-known/openid-credential-issuer_embedded_disclosure_policy_null.json")
         val metadata = CredentialIssuerMetadataJsonParser.parseMetaData(json, SampleIssuer.Id)
         val credentialConfiguration =
             assertNotNull(
                 metadata.credentialConfigurationsSupported[CredentialConfigurationIdentifier("org.iso.18013.5.1.mDL")],
             )
-        assertNull(credentialConfiguration.embeddedDisclosurePolicy)
+        val policy = assertNotNull(credentialConfiguration.embeddedDisclosurePolicy)
+        assertEquals(JsonNull, JsonSupport.parseToJsonElement(policy.value))
     }
 }
