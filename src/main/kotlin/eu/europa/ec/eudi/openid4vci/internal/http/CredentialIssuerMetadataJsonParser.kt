@@ -66,8 +66,7 @@ private sealed interface CredentialSupportedTO {
     fun toDomain(): CredentialConfiguration
 }
 
-private fun JsonElement?.toEmbeddedDisclosurePolicy(): EmbeddedDisclosurePolicy? =
-    this?.let { EmbeddedDisclosurePolicy(JsonSupport.encodeToString(it)) }
+private fun JsonElement.toEmbeddedDisclosurePolicy(): EmbeddedDisclosurePolicy = EmbeddedDisclosurePolicy(JsonSupport.encodeToString(this))
 
 @Serializable
 private data class ArfAnnex2CredentialReusePolicyOptionTO(
@@ -212,7 +211,7 @@ private data class MsdMdocCredentialTO(
             proofTypesSupported,
             credentialMetadata?.toDomain(),
             docType,
-            embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
+            embeddedDisclosurePolicy?.toEmbeddedDisclosurePolicy(),
         )
     }
 }
@@ -265,7 +264,7 @@ private data class SdJwtVcCredentialTO(
             proofTypesSupported,
             credentialMetadata?.toDomain(),
             type,
-            embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
+            embeddedDisclosurePolicy?.toEmbeddedDisclosurePolicy(),
         )
     }
 }
@@ -332,7 +331,7 @@ private data class W3CJsonLdDataIntegrityCredentialTO(
             proofTypesSupported = proofTypesSupported,
             credentialMetadata = credentialMetadata?.toDomain(),
             credentialDefinition = credentialDefinition.toDomain(),
-            embeddedDisclosurePolicy = embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
+            embeddedDisclosurePolicy = embeddedDisclosurePolicy?.toEmbeddedDisclosurePolicy(),
         )
     }
 }
@@ -388,7 +387,7 @@ private data class W3CJsonLdSignedJwtCredentialTO(
             proofTypesSupported = proofTypesSupported,
             credentialMetadata = credentialMetadata?.toDomain(),
             credentialDefinition = credentialDefinition.toDomain(),
-            embeddedDisclosurePolicy = embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
+            embeddedDisclosurePolicy = embeddedDisclosurePolicy?.toEmbeddedDisclosurePolicy(),
         )
     }
 }
@@ -455,7 +454,7 @@ private data class W3CSignedJwtCredentialTO(
             proofTypesSupported = proofTypesSupported,
             credentialMetadata = credentialMetadata?.toDomain(),
             credentialDefinition = credentialDefinition.toDomain(),
-            embeddedDisclosurePolicy = embeddedDisclosurePolicy.toEmbeddedDisclosurePolicy(),
+            embeddedDisclosurePolicy = embeddedDisclosurePolicy?.toEmbeddedDisclosurePolicy(),
         )
     }
 }
