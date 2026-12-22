@@ -112,4 +112,19 @@ class CredentialIssuerMetadataJsonParserTest {
             assertNotNull(it.proofTypesSupported[ProofType.ATTESTATION])
         }
     }
+
+    @Test
+    fun `fails when credential_issuer is not identical to the expected Credential Issuer Identifier`() {
+        // Metadata declares "https://credential-issuer.example.com"
+        val json = getResourceAsText("well-known/openid-credential-issuer_only_jwt_proof.json")
+        listOf(
+            "HTTPS://credential-issuer.example.com",
+            "https://CREDENTIAL-ISSUER.example.com",
+            "https://credential-issuer.example.com:443",
+        ).forEach { expected ->
+            assertFailsWith<CredentialIssuerMetadataValidationError.InvalidCredentialIssuerId>("Accepted for $expected") {
+                CredentialIssuerMetadataJsonParser.parseMetaData(json, CredentialIssuerId(expected).getOrThrow())
+            }
+        }
+    }
 }
