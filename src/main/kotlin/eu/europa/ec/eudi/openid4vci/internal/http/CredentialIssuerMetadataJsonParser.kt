@@ -716,10 +716,7 @@ private fun CredentialIssuerMetadataTO.toDomain(expectedIssuer: CredentialIssuer
         }.let {
             CredentialIssuerId(it).ensureSuccess(CredentialIssuerMetadataValidationError::InvalidCredentialIssuerId)
         }.also {
-            // OpenID4VCI 1.0, Section 12.2.4: simple string comparison with no normalization.
-            // CredentialIssuerId equality delegates to java.net.URL.equals, which ignores host case,
-            // treats the default port as equal to no port, and resolves host names.
-            ensure(it.toString() == expectedIssuer.toString()) {
+            ensure(it == expectedIssuer) {
                 InvalidCredentialIssuerId(
                     IllegalArgumentException("credentialIssuerIdentifier does not match expected value"),
                 )

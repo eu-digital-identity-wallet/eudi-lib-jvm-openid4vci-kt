@@ -133,9 +133,12 @@ data class CredentialOffer internal constructor(
  */
 @JvmInline
 value class CredentialIssuerId private constructor(
-    val value: HttpsUrl,
+    val original: String,
 ) {
-    override fun toString(): String = value.value.toString()
+    override fun toString(): String = original
+
+    val value: HttpsUrl
+        get() = HttpsUrl(original).getOrThrow()
 
     companion object {
         /**
@@ -151,7 +154,7 @@ value class CredentialIssuerId private constructor(
                             .isNullOrBlank(),
                     ) { "CredentialIssuerId must not have a fragment" }
                     require(it.value.query.isNullOrBlank()) { "CredentialIssuerId must not have query parameters " }
-                    CredentialIssuerId(it)
+                    CredentialIssuerId(value)
                 }
     }
 }

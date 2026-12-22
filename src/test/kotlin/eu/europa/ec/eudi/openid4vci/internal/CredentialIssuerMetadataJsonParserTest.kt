@@ -118,6 +118,7 @@ class CredentialIssuerMetadataJsonParserTest {
         // Metadata declares "https://credential-issuer.example.com"
         val json = getResourceAsText("well-known/openid-credential-issuer_only_jwt_proof.json")
         listOf(
+            "HTTPS://credential-issuer.example.com",
             "https://CREDENTIAL-ISSUER.example.com",
             "https://credential-issuer.example.com:443",
         ).forEach { expected ->
