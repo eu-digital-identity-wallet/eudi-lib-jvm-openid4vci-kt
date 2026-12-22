@@ -133,6 +133,54 @@ class AuthorizationResponseIssCheckerTest {
         }
 
     @Test
+    fun `IfSupported - mismatched iss fails when AS does not advertise support`() =
+        runTest {
+            val mockedHttpClient =
+                mockedHttpClient(
+                    credentialIssuerMetadataWellKnownMocker(),
+                    authServerWellKnownMockerWithoutIssParam(),
+                    parPostMocker { with(it) { parPostApplyAssertionsAndGetFormData(false) } },
+                    tokenPostMocker { request -> with(request) { tokenPostApplyAuthFlowAssertionsAndGetFormData() } },
+                )
+            val issuer = issuerWith(config(AuthorizationResponseIssChecking.IfSupported), mockedHttpClient)
+            with(issuer) {
+                val authRequestPrepared = prepareAuthorizationRequest().getOrThrow()
+                val code = UUID.randomUUID().toString()
+                authRequestPrepared
+                    .authorizeWithAuthorizationCode(AuthorizationCode(code), authRequestPrepared.state, issuer = invalidIss)
+                    .fold(
+                        onSuccess = { fail("Expected failure due to mismatched iss") },
+                        onFailure = {
+                            assertTrue(
+                                it is CredentialIssuanceError.InvalidAuthorizationIssuer,
+                                "Expected InvalidAuthorizationIssuer but was $it",
+                            )
+                        },
+                    )
+            }
+        }
+
+    @Test
+    fun `IfSupported - missing iss succeeds when AS does not advertise support`() =
+        runTest {
+            val mockedHttpClient =
+                mockedHttpClient(
+                    credentialIssuerMetadataWellKnownMocker(),
+                    authServerWellKnownMockerWithoutIssParam(),
+                    parPostMocker { with(it) { parPostApplyAssertionsAndGetFormData(false) } },
+                    tokenPostMocker { request -> with(request) { tokenPostApplyAuthFlowAssertionsAndGetFormData() } },
+                )
+            val issuer = issuerWith(config(AuthorizationResponseIssChecking.IfSupported), mockedHttpClient)
+            with(issuer) {
+                val authRequestPrepared = prepareAuthorizationRequest().getOrThrow()
+                val code = UUID.randomUUID().toString()
+                authRequestPrepared
+                    .authorizeWithAuthorizationCode(AuthorizationCode(code), authRequestPrepared.state)
+                    .getOrThrow()
+            }
+        }
+
+    @Test
     fun `Never - missing iss succeeds (no check)`() =
         runTest {
             val mockedHttpClient =

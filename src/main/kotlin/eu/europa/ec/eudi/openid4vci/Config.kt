@@ -323,8 +323,9 @@ sealed interface ParUsage : java.io.Serializable {
  * authorization response was issued by the expected Authorization Server.
  *
  * - [Never]: The Wallet never validates the `iss` parameter of the authorization response.
- * - [IfSupported]: The Wallet validates the `iss` parameter only when the Authorization Server
- *   advertises support for it (i.e. `authorization_response_iss_parameter_supported` is `true`).
+ * - [IfSupported]: The Wallet validates the `iss` parameter whenever it is present, and requires it
+ *   when the Authorization Server advertises support for it
+ *   (i.e. `authorization_response_iss_parameter_supported` is `true`).
  * - [Required]: The Wallet requires the Authorization Server to support the `iss` parameter. If the
  *   Authorization Server does not advertise support for it, issuance fails. Otherwise, the `iss`
  *   parameter is validated.
@@ -338,8 +339,8 @@ sealed interface AuthorizationResponseIssChecking : java.io.Serializable {
     }
 
     /**
-     * The Wallet validates the `iss` parameter only when the Authorization Server
-     * advertises support for it.
+     * The Wallet validates the `iss` parameter whenever it is present, and requires it when the
+     * Authorization Server advertises support for it.
      */
     data object IfSupported : AuthorizationResponseIssChecking {
         private fun readResolve(): Any = IfSupported

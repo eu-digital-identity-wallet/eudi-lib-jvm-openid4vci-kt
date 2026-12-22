@@ -114,6 +114,9 @@ internal class AuthorizeIssuanceImpl(
             AuthorizationResponseIssChecking.IfSupported -> {
                 if (metadata.supportsAuthorizationResponseIssuerParam()) {
                     ensure(!iss.isNullOrEmpty()) { MissingAuthorizationResponseIssuer() }
+                }
+                // Also without advertised support: in a mix-up attack this metadata is the attacker's
+                if (!iss.isNullOrEmpty()) {
                     ensure(issuerMatches(iss, metadata.issuer)) { InvalidAuthorizationIssuer() }
                 }
             }
