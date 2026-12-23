@@ -45,6 +45,14 @@ internal val JsonSupport: Json =
         prettyPrint = true
     }
 
+internal val JoseCompliantJsonSupport: Json =
+    Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = false
+        explicitNulls = false
+        prettyPrint = false
+    }
+
 internal val GsonSupport =
     GsonBuilder()
         .setStrictness(Strictness.STRICT)

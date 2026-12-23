@@ -21,10 +21,10 @@ import com.nimbusds.oauth2.sdk.rar.AuthorizationType
 import com.nimbusds.oauth2.sdk.rar.Location
 import eu.europa.ec.eudi.openid4vci.CredentialConfigurationIdentifier
 import eu.europa.ec.eudi.openid4vci.CredentialIssuerId
+import eu.europa.ec.eudi.openid4vci.internal.JoseCompliantJsonSupport
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import java.net.URLEncoder
 
 internal const val OPENID_CREDENTIAL = "openid_credential"
 
@@ -41,12 +41,11 @@ internal fun CredentialConfigurationIdentifier.toNimbusAuthDetail(
     }.build()
 
 internal fun List<AuthorizationDetail>.toFormParamString(): String =
-    URLEncoder.encode(
-        JsonArray(map { it.toJSONObject().toKotlinxJsonObject() }).toString(),
-        "UTF-8",
+    JoseCompliantJsonSupport.encodeToString(
+        JsonArray(map { it.toJSONObject().toKotlinxJsonObject() }),
     )
 
-internal fun Map<String, Any?>.toKotlinxJsonObject(): JsonObject {
+private fun Map<String, Any?>.toKotlinxJsonObject(): JsonObject {
     val jsonString = JSONObjectUtils.toJSONString(this)
-    return Json.decodeFromString(jsonString)
+    return JoseCompliantJsonSupport.decodeFromString(jsonString)
 }

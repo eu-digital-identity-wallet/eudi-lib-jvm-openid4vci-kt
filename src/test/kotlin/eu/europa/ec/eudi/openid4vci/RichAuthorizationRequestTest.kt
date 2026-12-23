@@ -17,10 +17,11 @@ package eu.europa.ec.eudi.openid4vci
 
 import com.eygraber.uri.Uri
 import com.nimbusds.oauth2.sdk.rar.AuthorizationDetail
-import com.nimbusds.openid.connect.sdk.Prompt
+import eu.europa.ec.eudi.openid4vci.internal.ensureNotNull
 import eu.europa.ec.eudi.openid4vci.internal.http.TokenEndpointForm
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.request.forms.FormDataContent
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -53,15 +54,14 @@ class RichAuthorizationRequestTest {
                         val form =
                             with(request) { tokenPostApplyPreAuthFlowAssertionsAndGetFormData() }
 
-                        val authorizationDetails =
-                            form.formData[TokenEndpointForm.AUTHORIZATION_DETAILS]
+                        val authorizationDetails = form.authorizationDetails
                         assertTrue("Parameter ${TokenEndpointForm.AUTHORIZATION_DETAILS} was expected but not sent.") {
                             authorizationDetails != null
                         }
 
                         // Validate that can be parsed as nimbus auth details
-                        val decoded =
-                            URLDecoder.decode(form.formData["authorization_details"], "UTF-8")
+                        // Use the wire format to ensure we do not double-encode the value
+                        val decoded = URLDecoder.decode(authorizationDetails, "UTF-8")
                         val authDetails = AuthorizationDetail.parseList(decoded)
                         assertTrue("Invalid authorization_details sent.") {
                             authDetails.all {
@@ -119,8 +119,7 @@ class RichAuthorizationRequestTest {
                         val form =
                             with(request) { tokenPostApplyAuthFlowAssertionsAndGetFormData() }
 
-                        val authorizationDetails =
-                            form.formData[TokenEndpointForm.AUTHORIZATION_DETAILS]
+                        val authorizationDetails = form.authorizationDetails
                         assertTrue("Parameter ${TokenEndpointForm.AUTHORIZATION_DETAILS} was not expected but sent.") {
                             authorizationDetails == null
                         }
@@ -179,14 +178,13 @@ class RichAuthorizationRequestTest {
                         val form =
                             with(request) { tokenPostApplyAuthFlowAssertionsAndGetFormData() }
 
-                        val authorizationDetails =
-                            form.formData[TokenEndpointForm.AUTHORIZATION_DETAILS]
+                        val authorizationDetails = form.authorizationDetails
                         assertTrue("Parameter ${TokenEndpointForm.AUTHORIZATION_DETAILS} was expected but not sent.") {
                             authorizationDetails != null
                         }
                         // Validate that can be parsed as nimbus auth details
-                        val decoded =
-                            URLDecoder.decode(form.formData["authorization_details"], "UTF-8")
+                        // Use the wire format to ensure we do not double-encode the value
+                        val decoded = URLDecoder.decode(authorizationDetails, "UTF-8")
                         val authDetails = AuthorizationDetail.parseList(decoded)
                         assertTrue("Invalid authorization_details sent.") {
                             authDetails.all {
@@ -249,8 +247,7 @@ class RichAuthorizationRequestTest {
                         val form =
                             with(request) { tokenPostApplyAuthFlowAssertionsAndGetFormData() }
 
-                        val authorizationDetails =
-                            form.formData[TokenEndpointForm.AUTHORIZATION_DETAILS]
+                        val authorizationDetails = form.authorizationDetails
                         assertTrue("Parameter ${TokenEndpointForm.AUTHORIZATION_DETAILS} was not expected but sent.") {
                             authorizationDetails == null
                         }
@@ -290,11 +287,15 @@ class RichAuthorizationRequestTest {
                     authServerWellKnownMocker(),
                     parPostMocker { request ->
                         val form = with(request) { parPostApplyAssertionsAndGetFormData(true) }
+
+                        // Use wire format to ensure we are not double-encoding.
+                        val encodedAuthorizationDetails = form.authorizationDetails
                         assertTrue("Missing authorization_details request attribute") {
-                            form.formData["authorization_details"] != null
+                            encodedAuthorizationDetails != null
                         }
+                        val decodedAuthorizationDetails = URLDecoder.decode(encodedAuthorizationDetails, "UTF-8")
                         val authDetails =
-                            AuthorizationDetail.parseList(form.formData["authorization_details"])
+                            AuthorizationDetail.parseList(decodedAuthorizationDetails)
                         assertTrue("Missing authorization_details eu.europa.ec.eudiw.pid_mso_mdoc") {
                             authDetails.any {
                                 it.getField("credential_configuration_id") != null &&
@@ -520,3 +521,13 @@ class RichAuthorizationRequestTest {
             ).getOrThrow()
     }
 }
+
+/**
+ * Authorization Details as sent over the wire, i.e. URL encoded.
+ */
+private val FormDataContent.authorizationDetails: String?
+    get() =
+        Regex("(?:^|&)${TokenEndpointForm.AUTHORIZATION_DETAILS}=([^&]*)")
+            .find(bytes().decodeToString())
+            ?.groupValues
+            ?.get(1)
