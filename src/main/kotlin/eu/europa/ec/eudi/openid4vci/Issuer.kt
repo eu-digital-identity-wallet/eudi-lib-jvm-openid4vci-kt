@@ -106,8 +106,31 @@ interface Issuer :
          * @param config wallet's configuration options
          * @param credentialOffer the offer for which the issuer is being created
          * @param httpClient an http client, used while interacting with the issuer
-         * @param responseEncryptionSpecFactory a factory method to generate the issuance response encryption
-         * @param requestEncryptionSpecFactory a factory method to generate the issuance request encryption
+         * @param responseEncryptionSpecFactory has no effect here, use with [CredentialOffer.resolve] when resolving [credentialOffer]
+         * @param requestEncryptionSpecFactory has no effect here, use with [CredentialOffer.resolve] when resolving [credentialOffer]
+         *
+         * @return if wallet's [config] can satisfy the requirements of [credentialOffer] an [Issuer] will be
+         * created. Otherwise, there would be a failed result
+         */
+        @Suppress("UNUSED_PARAMETER")
+        @Deprecated(
+            "RequestEncryptionSpecFactory and ResponseEncryptionSpecFactory parameters have no effect here.",
+            ReplaceWith("make(config, credentialOffer, httpClient)"),
+        )
+        suspend fun make(
+            config: OpenId4VCIConfig,
+            credentialOffer: CredentialOffer,
+            httpClient: HttpClient,
+            requestEncryptionSpecFactory: RequestEncryptionSpecFactory = RequestEncryptionSpecFactory.DEFAULT,
+            responseEncryptionSpecFactory: ResponseEncryptionSpecFactory = ResponseEncryptionSpecFactory.DEFAULT,
+        ): Result<IssuerNegotiationResult> = make(config, credentialOffer, httpClient)
+
+        /**
+         * Factory method for creating an instance of [Issuer] based on a resolved and validated credential offer.
+         *
+         * @param config wallet's configuration options
+         * @param credentialOffer the offer for which the issuer is being created
+         * @param httpClient an http client, used while interacting with the issuer
          *
          * @return if wallet's [config] can satisfy the requirements of [credentialOffer] an [Issuer] will be
          * created. Otherwise, there would be a failed result
@@ -116,8 +139,6 @@ interface Issuer :
             config: OpenId4VCIConfig,
             credentialOffer: CredentialOffer,
             httpClient: HttpClient,
-            requestEncryptionSpecFactory: RequestEncryptionSpecFactory = RequestEncryptionSpecFactory.DEFAULT,
-            responseEncryptionSpecFactory: ResponseEncryptionSpecFactory = ResponseEncryptionSpecFactory.DEFAULT,
         ): Result<IssuerNegotiationResult> =
             runCatchingCancellable {
                 val authorizationServer = HttpsUrl(credentialOffer.authorizationServerMetadata.issuer.value).getOrThrow()
@@ -349,6 +370,7 @@ interface Issuer :
          * @param config wallet's configuration options
          * @param credentialOfferUri the credential offer uri to be resolved
          * @param httpClient an http client, used while interacting with the issuer
+         * @param requestEncryptionSpecFactory a factory method to generate the issuance request encryption
          * @param responseEncryptionSpecFactory a factory method to generate the issuance response encryption
          *
          * @return if wallet's [config] can satisfy the requirements of the resolved credentialOffer an [Issuer] will be
@@ -375,8 +397,6 @@ interface Issuer :
                     config,
                     credentialOffer,
                     httpClient,
-                    requestEncryptionSpecFactory,
-                    responseEncryptionSpecFactory,
                 ).getOrThrow()
             }
 
@@ -431,8 +451,6 @@ interface Issuer :
                     config,
                     credentialOffer,
                     httpClient,
-                    requestEncryptionSpecFactory,
-                    responseEncryptionSpecFactory,
                 ).getOrThrow()
             }
     }
