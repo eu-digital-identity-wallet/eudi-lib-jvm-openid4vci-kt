@@ -61,7 +61,7 @@ class RichAuthorizationRequestTest {
 
                         // Validate that can be parsed as nimbus auth details
                         // Use the wire format to ensure we do not double-encode the value
-                        val decoded = URLDecoder.decode(assertNotNull(authorizationDetails), "UTF-8")
+                        val decoded = URLDecoder.decode(authorizationDetails, "UTF-8")
                         val authDetails = AuthorizationDetail.parseList(decoded)
                         assertTrue("Invalid authorization_details sent.") {
                             authDetails.all {
@@ -184,7 +184,7 @@ class RichAuthorizationRequestTest {
                         }
                         // Validate that can be parsed as nimbus auth details
                         // Use the wire format to ensure we do not double-encode the value
-                        val decoded = URLDecoder.decode(form.authorizationDetails, "UTF-8")
+                        val decoded = URLDecoder.decode(authorizationDetails, "UTF-8")
                         val authDetails = AuthorizationDetail.parseList(decoded)
                         assertTrue("Invalid authorization_details sent.") {
                             authDetails.all {
