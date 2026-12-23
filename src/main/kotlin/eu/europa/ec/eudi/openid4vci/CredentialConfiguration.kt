@@ -188,6 +188,18 @@ data class CredentialMetadata(
 )
 
 /**
+ * The Embedded Disclosure Policy (EDP) advertised by a Credential Issuer for a [CredentialConfiguration],
+ * via the `embedded_disclosure_policy` member of the credential configuration in the Credential Issuer Metadata.
+ *
+ * @property value The serialized JSON of the advertised EDP.
+ * The caller has to deserialize it and check the advertised EDP for validity.
+ */
+@JvmInline
+value class EmbeddedDisclosurePolicy(
+    val value: String,
+) : Serializable
+
+/**
  * Credentials supported by an Issuer.
  */
 sealed interface CredentialConfiguration : Serializable {
@@ -195,6 +207,7 @@ sealed interface CredentialConfiguration : Serializable {
     val cryptographicBindingMethodsSupported: List<CryptographicBindingMethod>
     val proofTypesSupported: ProofTypesSupported
     val credentialMetadata: CredentialMetadata?
+    val embeddedDisclosurePolicy: EmbeddedDisclosurePolicy?
 }
 
 /**
@@ -239,6 +252,7 @@ data class MsoMdocCredential(
     override val proofTypesSupported: ProofTypesSupported = ProofTypesSupported.Empty,
     override val credentialMetadata: CredentialMetadata?,
     val docType: String,
+    override val embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
 ) : CredentialConfiguration
 
 /**
@@ -265,6 +279,7 @@ data class SdJwtVcCredential(
     override val proofTypesSupported: ProofTypesSupported = ProofTypesSupported.Empty,
     override val credentialMetadata: CredentialMetadata?,
     val type: String,
+    override val embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
 ) : CredentialConfiguration
 
 data class W3CJsonLdCredentialDefinition(
@@ -294,6 +309,7 @@ data class W3CJsonLdDataIntegrityCredential(
     override val proofTypesSupported: ProofTypesSupported = ProofTypesSupported.Empty,
     override val credentialMetadata: CredentialMetadata?,
     val credentialDefinition: W3CJsonLdCredentialDefinition,
+    override val embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
 ) : CredentialConfiguration
 
 /**
@@ -306,6 +322,7 @@ data class W3CJsonLdSignedJwtCredential(
     override val proofTypesSupported: ProofTypesSupported = ProofTypesSupported.Empty,
     override val credentialMetadata: CredentialMetadata?,
     val credentialDefinition: W3CJsonLdCredentialDefinition,
+    override val embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
 ) : CredentialConfiguration
 
 /**
@@ -318,6 +335,7 @@ data class W3CSignedJwtCredential(
     override val proofTypesSupported: ProofTypesSupported = ProofTypesSupported.Empty,
     override val credentialMetadata: CredentialMetadata?,
     val credentialDefinition: CredentialDefinition,
+    override val embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
 ) : CredentialConfiguration {
     data class CredentialDefinition(
         val type: List<String>,
